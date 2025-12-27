@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persistent Notes</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+        #noteInput { width: 100%; padding: 0.5rem; margin-bottom: 1rem; }
+        .note { background: #f4f4f4; padding: 1rem; margin-bottom: 0.5rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Persistent Notes</h1>
+    <input type="text" id="noteInput" placeholder="Enter a note and press Enter...">
+    <div id="notesList"></div>
+
+    <script>
+        const noteInput = document.getElementById('noteInput');
+        const notesList = document.getElementById('notesList');
+
+        async function fetchNotes() {
+            const res = await fetch('/api/notes');
+            const notes = await res.json();
+            notesList.innerHTML = notes.map(n => `<div class="note">${n.content} <br><small>${new Date(n.created_at).toLocaleString()}</small></div>`).join('');
+        }
+
+        noteInput.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter' && noteInput.value.trim()) {
+                await fetch('/api/notes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: noteInput.value })
+                });
+                noteInput.value = '';
+                fetchNotes();
+            }
+        });
+
+        fetchNotes();
+    </script>
+</body>
+</html>

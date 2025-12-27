@@ -49,19 +49,23 @@ app.post('/items', async (req, res) => {
 
 app.get('/', (req, res) => {
   res.send(`
+    <!DOCTYPE html>
     <html>
       <head>
         <title>Database Test</title>
         <style>
-          body { font-family: sans-serif; padding: 20px; }
+          body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
           #items { margin-top: 20px; }
           .item { border-bottom: 1px solid #ccc; padding: 10px 0; }
+          input { padding: 8px; width: 70%; }
+          button { padding: 8px 15px; cursor: pointer; }
         </style>
       </head>
       <body>
         <h1>Database Persistence Test</h1>
-        <input type="text" id="nameInput" placeholder="Enter something">
-        <button onclick="addItem()">Add Item</button>
+        <p>This data is stored in a real PostgreSQL database. It will stay here even if you refresh or restart.</p>
+        <input type="text" id="nameInput" placeholder="Enter a name...">
+        <button onclick="addItem()">Add to DB</button>
         <div id="items">Loading...</div>
 
         <script>
@@ -78,14 +82,15 @@ app.get('/', (req, res) => {
           }
 
           async function addItem() {
-            const name = document.getElementById('nameInput').value;
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
             if (!name) return;
             await fetch('/items', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ name })
             });
-            document.getElementById('nameInput').value = '';
+            nameInput.value = '';
             fetchItems();
           }
 
@@ -98,5 +103,5 @@ app.get('/', (req, res) => {
 
 const PORT = 5000;
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(\`Server running on port \${PORT}\`);
+  console.log(`Server running on port ${PORT}`);
 });
